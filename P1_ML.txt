@@ -1,0 +1,75 @@
+MACHINE LEARNING:
+
+
+# Weather Forecasting — Rain and Max Temperature Tomorrow Prediction
+
+
+# Data Loading & Exploration
+
+
+# Import core libraries
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+
+# Load dataset
+
+import pandas as pd
+
+data = pd.read_csv(r"C:\Users\moiz5\OneDrive\weatherforecastingproject\weatherAUS.csv")
+
+print('Dataset loaded successfully.')
+
+
+# Print top 5 rows
+data.head()
+
+# Print last 5 rows
+data.tail()
+
+# Print number of rows and columns
+print('Rows:   ', data.shape[0])
+print('Columns:', data.shape[1])
+
+
+# Statistical summary of numeric columns
+data.describe()
+
+
+# Check datatypes of each column
+data.dtypes
+
+
+# Count null values per column
+print('Missing values per column:')
+data.isnull().sum()
+
+
+#Print/Determine all the null columns in dataset:
+data.isnull().sum()
+
+
+#generating histograms for numerical columns
+data.hist(figsize=(10,8))
+
+
+#bar chart 
+sns.countplot(x="RainTomorrow", data=data)
+
+
+#grouped boxplots
+sns.boxplot(x="RainTomorrow", y="Humidity3pm", data=data)
+sns.boxplot(x="RainTomorrow", y="Pressure3pm", data=data)
+
+#single column box plot
+sns.boxplot(data['Rainfall'])
+
+#measure skewness
+data.skew(numeric_only=True)
+
+
+
+
