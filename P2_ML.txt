@@ -1,0 +1,94 @@
+Exploratory Data Analysis (EDA)
+---------------------------
+
+# Summary statistics & skewness
+display(data.describe())
+print("\nNumeric column skewness:")
+print(data.skew(numeric_only=True))
+
+# Missing values & duplicate rows
+print("\nMissing values per column:")
+print(data.isnull().sum())
+print("\nDuplicate rows count:", data.duplicated().sum())
+
+# Visualizations
+data.hist(figsize=(14, 10), bins=25)
+plt.tight_layout()
+plt.show()
+
+fig, axes = plt.subplots(2, 2, figsize=(12, 9))
+
+sns.countplot(x="RainTomorrow", data=data, ax=axes[0, 0])
+axes[0, 0].set_title("RainTomorrow Class Distribution")
+
+sns.boxplot(x="RainTomorrow", y="Humidity3pm", data=data, ax=axes[0, 1])
+axes[0, 1].set_title("Humidity3pm vs. RainTomorrow")
+
+sns.boxplot(x="RainTomorrow", y="Pressure3pm", data=data, ax=axes[1, 0])
+axes[1, 0].set_title("Pressure3pm vs. RainTomorrow")
+
+sns.boxplot(x=data["Rainfall"], ax=axes[1, 1])
+axes[1, 1].set_title("Rainfall Distribution & Outliers")
+
+plt.tight_layout()
+plt.show()
+
+# Correlation heatmap for numeric features
+plt.figure(figsize=(12, 9))
+sns.heatmap(
+    data.corr(numeric_only=True), cmap="coolwarm", center=0, annot=False
+)
+plt.title("Numeric Feature Correlation Matrix")
+plt.tight_layout()
+plt.show()
+
+
+
+
+Data Preprocessing & Cleaning
+----------------------
+from sklearn.preprocessing import LabelEncoder
+
+# Drop rows where target 'RainTomorrow' is missing & remove duplicates
+data = data.dropna(subset=["RainTomorrow"]).copy()
+data = data.drop_duplicates()
+
+# Drop noisy columns safely
+columns_to_drop = [
+    "WindDir9am",
+    "WindDir3pm",
+    "WindGustDir",
+    "Evaporation",
+    "Sunshine",
+    "Cloud9am",
+    "Cloud3pm",
+]
+existing_cols_to_drop = [c for c in columns_to_drop if c in data.columns]
+data = data.drop(columns=existing_cols_to_drop)
+
+# 3. Parse Date type 
+data["Date"] = pd.to_datetime(data["Date"])
+
+# 4. filling missing numeric values with median 
+#    and categorical values with mode
+num_cols = data.select_dtypes(include=["number"]).columns
+for col in num_cols:
+  if data[col].isnull().any():
+    data[col] = data[col].fillna(data[col].median())
+
+cat_cols = data.select_dtypes(include=["object", "category"]).columns
+for col in cat_cols:
+  if data[col].isnull().any():
+    data[col] = data[col].fillna(data[col].mode()[0])
+
+# Encode categorical columns into numeric codes
+encoders = {}
+for col in cat_cols:
+  le = LabelEncoder()
+  data[col] = le.fit_transform(data[col].astype(str))
+  encoders[col] = le
+
+# Outlier note
+print("Shape after preprocessing:", data.shape)
+print("Remaining missing values:", int(data.isnull().sum().sum()))
+print("Unique encoded Location count:", data["Location"].nunique())
