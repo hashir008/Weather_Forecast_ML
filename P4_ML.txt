@@ -1,0 +1,128 @@
+Model Evaluation & Comparison
+--------------
+
+
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    precision_score,
+    r2_score,
+    recall_score,
+    roc_auc_score,
+)
+
+# Classification evaluation
+clf_models = {
+    "Logistic Regression": log_reg,
+    "Random Forest": rf_model,
+    "XGBoost Classifier": xgb_clf,
+}
+
+clf_rows = []
+for name, model in clf_models.items():
+  preds = model.predict(x_test)
+  probs = model.predict_proba(x_test)[:, 1]
+  clf_rows.append({
+      "Model": name,
+      "Accuracy": round(accuracy_score(y_test, preds), 4),
+      "Precision": round(precision_score(y_test, preds), 4),
+      "Recall": round(recall_score(y_test, preds), 4),
+      "F1": round(f1_score(y_test, preds), 4),
+      "ROC_AUC": round(roc_auc_score(y_test, probs), 4),
+  })
+  print(f"\n=== {name} ===")
+  print(
+      classification_report(
+          y_test, preds, target_names=["No Rain", "Rain"], zero_division=0
+      )
+  )
+  print("Confusion Matrix:\n", confusion_matrix(y_test, preds))
+
+print("\nClassification Comparison:")
+display(pd.DataFrame(clf_rows))
+
+# Regression evaluation
+reg_models = {
+    "Linear Regression": lr_model,
+    "XGBoost Regressor": xgb_reg,
+}
+
+reg_rows = []
+for name, model in reg_models.items():
+  preds_r = model.predict(X_test)
+  reg_rows.append({
+      "Model": name,
+      "MAE": round(mean_absolute_error(Y_test, preds_r), 3),
+      "RMSE": round(mean_squared_error(Y_test, preds_r) ** 0.5, 3),
+      "R2": round(r2_score(Y_test, preds_r), 4),
+  })
+
+print("\nRegression Comparison:")
+display(pd.DataFrame(reg_rows))
+
+
+Hyperparameter Tuning & Validation
+-----------------
+
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, cross_val_score
+
+# 5-fold cross-validation check on Logistic Regression pipeline
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+cv_f1 = cross_val_score(
+    log_reg, x_train, y_train, cv=cv, scoring="f1", n_jobs=-1
+)
+print(
+    f"Logistic Regression 5-Fold F1: {cv_f1.mean():.4f} (+/- {cv_f1.std():.4f})"
+)
+
+# Lightweight hyperparameter search for XGBoost Regressor on a sample/subset or full train set
+param_dist = {
+    "max_depth": [4, 6, 8],
+    "learning_rate": [0.03, 0.05, 0.1],
+    "n_estimators": [100, 200],
+    "subsample": [0.8, 1.0],
+}
+
+xgb_search = RandomizedSearchCV(
+    estimator=XGBRegressor(
+        colsample_bytree=0.8, n_jobs=-1, random_state=42, tree_method="hist"
+    ),
+    param_distributions=param_dist,
+    n_iter=6,
+    scoring="neg_root_mean_squared_error",
+    cv=3,
+    random_state=42,
+    n_jobs=-1,
+)
+xgb_search.fit(X_train, Y_train)
+
+best_xgb_reg = xgb_search.best_estimator_
+print("Best XGBoost Regressor params:", xgb_search.best_params_)
+print("Best CV RMSE:", round(-xgb_search.best_score_, 3))
+
+
+
+Saving the Models
+---------------
+
+
+import pickle
+
+artifacts = {
+    "log_reg_rain_model.pkl": log_reg,
+    "rf_rain_model.pkl": rf_model,
+    "xgb_rain_model.pkl": xgb_clf,
+    "lr_maxtemp_model.pkl": lr_model,
+    "xgb_maxtemp_model.pkl": best_xgb_reg,
+    "label_encoders.pkl": encoders,
+}
+
+for filename, obj in artifacts.items():
+  with open(filename, "wb") as f:
+    pickle.dump(obj, f)
+  print(f"Saved {filename}")
+
