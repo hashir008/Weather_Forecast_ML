@@ -1,0 +1,103 @@
+# Australian Weather Forecasting (ML & Streamlit)
+
+This project uses machine learning to predict weather conditions in Australia using historical weather data from the `weatherAUS.csv` dataset.
+
+It focuses on two predictions:
+- Whether it will rain the next day (`RainTomorrow`).
+- What the maximum temperature will be the next day (`MaxTemp_Tomorrow`).
+
+The project also includes a Streamlit app where users can select a weather station, enter weather details, and get predictions using different trained models.
+
+## Project Overview
+
+### 1. Rainfall Prediction (Classification)
+
+The classification model predicts whether it will rain the following day (`Yes` or `No`).
+
+I trained and compared three models:
+- Logistic Regression
+- Random Forest Classifier
+- XGBoost Classifier
+
+For Logistic Regression, I used `StandardScaler` to scale the features and balanced class weights to deal with the difference in the number of rainy and non-rainy days.
+
+The models were evaluated using:
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+- ROC-AUC
+
+### 2. Maximum Temperature Prediction (Regression)
+
+The regression task predicts the next day's maximum temperature in degrees Celsius.
+
+I used the following models:
+- Linear Regression
+- XGBoost Regressor
+
+`RandomizedSearchCV` was used to find better parameters for the XGBoost model.
+
+The models were evaluated using:
+- MAE (Mean Absolute Error)
+- RMSE (Root Mean Squared Error)
+- R² Score
+
+### 3. Streamlit Application
+
+The project includes a Streamlit application (`app.py`) that allows users to:
+- Select a weather location.
+- Choose a date.
+- Enter weather conditions.
+- Select a trained machine learning model.
+- Get rainfall and maximum temperature predictions.
+
+## Project Structure
+
+```text
+WF-ML project/
+│
+├── data/
+│   └── weatherAUS.csv
+│
+├── models/
+│   ├── label_encoders.pkl
+│   ├── log_reg_rain_model.pkl
+│   ├── rf_rain_model.pkl
+│   ├── xgb_rain_model.pkl
+│   ├── lr_maxtemp_model.pkl
+│   ├── xgb_maxtemp_model.pkl
+│   └── feature_columns.pkl
+│
+├── notebooks/
+│   └── ML-Project(WF).ipynb
+│
+├── app.py
+├── requirements.txt
+└── README.md
+```
+
+## Files Description
+
+- **data:** Contains the weather dataset used for training and testing.
+- **models:** Stores the trained machine learning models and preprocessing files.
+- **notebooks:** Contains the Jupyter Notebook where I performed data analysis, preprocessing, feature engineering, model training, and evaluation.
+- **app.py:** Contains the Streamlit application.
+- **requirements.txt:** Lists the Python libraries required to run the project.
+
+## How to Run
+
+1. Clone or download the project.
+2. Install the required libraries:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Run the Streamlit application:
+
+```bash
+streamlit run app.py
+```
+
+4. Open the local URL provided by Streamlit in your browser.
